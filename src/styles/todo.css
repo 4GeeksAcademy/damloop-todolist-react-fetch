@@ -2,88 +2,151 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: "Poppins", sans-serif;
-  background: linear-gradient(135deg, #4b79a1, #283e51);
-  height: 100vh;
+  font-family: "Inter", sans-serif;
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
   display: flex;
   justify-content: center;
   align-items: center;
-  color: white;
+  height: 100vh;
 }
 
 /* Contenedor principal */
 .todo-container {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  padding: 30px;
-  border-radius: 15px;
-  width: 400px;
+  width: 420px;
+  padding: 35px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+  color: white;
   text-align: center;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Firma personalizada */
+.todo-container::after {
+  content: "by Damián";
+  position: absolute;
+  bottom: -25px;
+  right: 10px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 300;
 }
 
 /* Título */
 .todo-container h1 {
-  margin-bottom: 20px;
-  font-weight: 600;
+  margin-bottom: 25px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 1px;
 }
 
-/* Input */
-.todo-container input {
-  width: 90%;
+/* Formulario */
+.todo-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.todo-form input {
+  flex: 1;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   border: none;
   outline: none;
-  margin-bottom: 20px;
   font-size: 16px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.todo-form button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #10b981;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.todo-form button:hover {
+  background: #059669;
+  transform: scale(1.05);
 }
 
 /* Lista */
-.todo-container ul {
+.todo-list {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-/* Cada tarea */
-.todo-container li {
-  background: rgba(255, 255, 255, 0.25);
-  margin-bottom: 10px;
-  padding: 10px 15px;
-  border-radius: 8px;
+.todo-list li {
+  background: rgba(255, 255, 255, 0.22);
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  transition: 0.25s;
 }
 
-/* Botón eliminar individual */
-.delete-btn {
-  background: #c70a0a;
+.todo-list li:hover {
+  background: rgba(255, 255, 255, 0.32);
+  transform: translateY(-2px);
+}
+
+.todo-list li span {
+  font-size: 16px;
+}
+
+.todo-list li button {
+  background: transparent;
   border: none;
-  padding: 6px 10px;
-  border-radius: 6px;
+  font-size: 20px;
+  cursor: pointer;
+  color: #f87171;
+  transition: 0.25s;
+}
+
+.todo-list li button:hover {
+  color: #ef4444;
+  transform: scale(1.2);
+}
+
+/* Footer */
+.todo-footer {
+  margin-top: 25px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+}
+
+.todo-footer button {
+  background: #ef4444;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 12px;
   color: white;
   cursor: pointer;
-  transition: 0.2s;
+  transition: 0.25s;
 }
 
-.delete-btn:hover {
-  background: #550202;
+.todo-footer button:hover {
+  background: #dc2626;
+  transform: scale(1.05);
 }
 
-/* Botón eliminar todas */
-.clear-btn {
-  margin-top: 20px;
-  background: #c51659;
-  border: none;
-  padding: 10px 15px;
-  border-radius: 8px;
-  color: white;
-  cursor: pointer;
-  transition: 0.2s;
+/* Mensajes */
+.error {
+  color: #ffb4b4;
+  margin-bottom: 10px;
+  font-size: 15px;
 }
 
-.clear-btn:hover {
-  background: #da6e27;
+p {
+  margin: 5px 0;
 }

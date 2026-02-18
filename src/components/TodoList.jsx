@@ -1,121 +1,153 @@
 import React, { useEffect, useState } from "react";
 
-const USERNAME = "damloop";
-const API_URL = `https://playground.4geeks.com/todo/todos/${USERNAME}`;
-const USER_URL = `https://playground.4geeks.com/todo/users/${USERNAME}`;
+const USER = "damloop";
+const API = "https://playground.4geeks.com/todo";
 
-const TodoList = () => {
+export default function TodoList() {
   const [tasks, setTasks] = useState([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  // Crear usuario si no existe
-  const createUserIfNeeded = async () => {
+  const createUser = async () => {
     try {
-      await fetch(USER_URL, { method: "POST" });
-    } catch (error) {
-      // Si ya existe, la API devuelve error, pero no pasa nada
-      console.warn("Usuario ya existente o creado.");
-    }
-  };
-
-  // Obtener tareas
-const getTasks = async () => {
-  try {
-    const resp = await fetch(USER_URL); // <-- usamos la URL correcta
-    if (!resp.ok) return;
-    const data = await resp.json();
-    setTasks(data.todos); // <-- aquí está la clave
-  } catch (error) {
-    console.error("Error obteniendo tareas:", error);
-  }
-};
-
-
-  // Añadir tarea
-  const addTask = async (label) => {
-    if (!label.trim()) return;
-
-    const newTask = { label: label.trim(), is_done: false };
-
-    try {
-      await fetch(API_URL, {
+      const resp = await fetch(`${API}/users/${USER}`, {
         method: "POST",
-        body: JSON.stringify(newTask),
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify([])
       });
-      await getTasks();
-    } catch (error) {
-      console.error("Error añadiendo tarea:", error);
+
+      if (!resp.ok && resp.status !== 409) {
+        throw new Error("No se pudo crear el usuario");
+      }
+    } catch (err) {
+      console.warn("Usuario ya existe o no se pudo crear");
     }
   };
 
-  // Eliminar una tarea
-  const deleteTask = async (id) => {
+  const getTasks = async () => {
+    setLoading(true);
+    setError(null);
+
     try {
-      await fetch(`https://playground.4geeks.com/todo/todos/${id}`, {
-        method: "DELETE",
-      });
-      await getTasks();
-    } catch (error) {
-      console.error("Error eliminando tarea:", error);
+      const resp = await fetch(`${API}/todos/${USER}`);
+      if (!resp.ok) throw new Error("Error al cargar tareas");
+
+      const data = await resp.json();
+      setTasks(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Eliminar TODAS las tareas (una por una)
-  const clearAll = async () => {
-    try {
-      const deletePromises = tasks.map((task) =>
-        fetch(`https://playground.4geeks.com/todo/todos/${task.id}`, {
-          method: "DELETE",
-        })
-      );
-
-      await Promise.all(deletePromises);
-      await getTasks();
-    } catch (error) {
-      console.error("Error eliminando todas:", error);
-    }
-  };
-
-  // Cargar usuario + tareas al iniciar
   useEffect(() => {
     const init = async () => {
-      await createUserIfNeeded();
+      await createUser();
       await getTasks();
     };
     init();
   }, []);
 
+  const addTask = async (e) => {
+    e.preventDefault();
+    const label = input.trim();
+    if (!label) return;
+
+    const newTask = { label, is_done: false };
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const resp = await fetch(`${API}/todos/${USER}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newTask)
+      });
+
+      if (!resp.ok) throw new Error("No se pudo añadir la tarea");
+
+      const created = await resp.json();
+      setTasks((prev) => [...prev, created]);
+      setInput("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteTask = async (id) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const resp = await fetch(`${API}/todos/${id}`, {
+        method: "DELETE"
+      });
+
+      if (!resp.ok) throw new Error("No se pudo eliminar la tarea");
+
+      setTasks((prev) => prev.filter((t) => t.id !== id));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const clearAll = async () => {
+    if (tasks.length === 0) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      await Promise.all(
+        tasks.map((t) =>
+          fetch(`${API}/todos/${t.id}`, { method: "DELETE" })
+        )
+      );
+      setTasks([]);
+    } catch (err) {
+      setError("Error al borrar todas las tareas");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="todo-container">
-      <h1>TODO List con API</h1>
+      <h1>Todo List + Fetch</h1>
 
-      <input
-        type="text"
-        placeholder="Escribe una tarea y pulsa Enter"
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            addTask(e.target.value);
-            e.target.value = "";
-          }
-        }}
-      />
+      <form onSubmit={addTask} className="todo-form">
+        <input
+          type="text"
+          placeholder="Añadir tarea..."
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <button type="submit">Agregar</button>
+      </form>
 
-      <ul>
+      {loading && <p>Cargando...</p>}
+      {error && <p className="error">{error}</p>}
+
+      <ul className="todo-list">
         {tasks.map((task) => (
           <li key={task.id}>
-            {task.label}
-            <button className="delete-btn" onClick={() => deleteTask(task.id)}>
-              X
-            </button>
+            <span>{task.label}</span>
+            <button onClick={() => deleteTask(task.id)}>❌</button>
           </li>
         ))}
       </ul>
 
-      <button className="clear-btn" onClick={clearAll}>
-        Eliminar todas las tareas
-      </button>
+      <div className="todo-footer">
+        <span>{tasks.length} tareas</span>
+        <button onClick={clearAll}>Borrar todas</button>
+      </div>
     </div>
   );
-};
-
-export default TodoList;
+}
